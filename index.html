@@ -2568,6 +2568,64 @@ $("resetBtn").onclick=async()=>{
   render(false);
 })();
 </script>
+(() => {
+  const stories = [...document.querySelectorAll("#slides .story")];
+  if (!stories.length) return;
+  let cur = 0;
+  let step = 1;
+
+  function showSlide(resetStep) {
+    stories.forEach((el, i) => el.classList.toggle("active", i === cur));
+    const items = [...stories[cur].querySelectorAll(".step-item")];
+    step = resetStep ? 1 : Math.max(1, items.length);
+    items.forEach((el, k) => el.classList.toggle("shown", k < step));
+    const hint = stories[cur].querySelector(".tap-hint");
+    if (hint) hint.style.visibility = step < items.length ? "visible" : "hidden";
+  }
+
+  render = () => showSlide(true);
+  goNext = () => {
+    const items = stories[cur].querySelectorAll(".step-item");
+    if (step < items.length) {
+      step++;
+      items.forEach((el, k) => el.classList.toggle("shown", k < step));
+      const hint = stories[cur].querySelector(".tap-hint");
+      if (hint) hint.style.visibility = step < items.length ? "visible" : "hidden";
+      return;
+    }
+    if (cur < stories.length - 1) {
+      cur++;
+      showSlide(true);
+    }
+  };
+  goPrev = () => {
+    if (step > 1) {
+      step--;
+      const items = stories[cur].querySelectorAll(".step-item");
+      items.forEach((el, k) => el.classList.toggle("shown", k < step));
+      const hint = stories[cur].querySelector(".tap-hint");
+      if (hint) hint.style.visibility = step < items.length ? "visible" : "hidden";
+      return;
+    }
+    if (cur > 0) {
+      cur--;
+      showSlide(false);
+    }
+  };
+
+  const nextBtn = document.getElementById("next");
+  const prevBtn = document.getElementById("prev");
+  if (nextBtn) nextBtn.onclick = goNext;
+  if (prevBtn) prevBtn.onclick = goPrev;
+  const editBtn = document.getElementById("editBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  if (editBtn) editBtn.style.display = "none";
+  if (resetBtn) resetBtn.style.display = "none";
+
+  showSlide(true);
+  setTimeout(() => showSlide(true), 150);
+  setTimeout(() => showSlide(true), 600);
+})();
 
 
 </body></html>
